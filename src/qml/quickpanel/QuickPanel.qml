@@ -722,12 +722,15 @@ Item {
 
     RemorseTimer {
         id: remorseTimer
+        /* What to do when the countdown ends, set by the toggle that starts it. */
+        property var pendingAction: null
         duration: 3000
         gaugeSegmentAmount: 6
         gaugeStartDegree: -130
         gaugeEndFromStartDegree: 265
         //% "Tap to cancel"
         cancelText: qsTrId("id-tap-to-cancel")
+        onTriggered: pendingAction()
     }
 
     Component {
@@ -979,9 +982,9 @@ Item {
             onClicked: {
                 //% "Powering off in"
                 remorseTimer.action = qsTrId("id-power-off");
-                remorseTimer.onTriggered.connect(function() {
+                remorseTimer.pendingAction = function() {
                     login1DBus.call("PowerOff", [false]);
-                });
+                };
                 remorseTimer.start();
             }
         }
@@ -994,10 +997,10 @@ Item {
             onClicked: {
                 //% "Rebooting in"
                 remorseTimer.action = qsTrId("id-reboot");
-                remorseTimer.onTriggered.connect(function() {
+                remorseTimer.pendingAction = function() {
                     login1DBus.call("SetRebootParameter", [""]);
                     login1DBus.call("Reboot", [false]);
-                });
+                };
                 remorseTimer.start();
             }
         }
